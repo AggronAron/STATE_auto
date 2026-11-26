@@ -40,6 +40,8 @@ int LED = 13;
 
 Servo servoM;
 
+#define PRINTMACRO(X) Serial.println(X);Serial.flush();
+
 enum RobotState 
 {
   INIT_FAHRMITTE,
@@ -114,7 +116,7 @@ void farben()
   }
 }
 
-void Walls()
+void walls()
 {
   if (distance_front <= front_wand && (farbe == 0 || farbe == 1))     
   {
@@ -148,6 +150,13 @@ RobotState currentState = INIT_FAHRMITTE;
 
 void setup()
 {
+  rb.init();
+  rb.initRBSensor(color_ground);
+  rb.initRBSensor(laser_recht);
+  rb.initRBSensor(laser_link);
+  rb.initRBSensor(laser_front);
+  rb.initRBSensor(laser_back);
+  rb.initRBSensor(compass);
   Serial.begin(9600);
   Serial.println("Robot gestartet");
 } 
@@ -363,7 +372,8 @@ RobotState schwarz()
 void loop()
 {
   farben();
-  Walls();
+  walls();
+  PRINTMACRO(currentState);
 
   switch(currentState) 
   {
