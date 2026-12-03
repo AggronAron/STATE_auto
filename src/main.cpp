@@ -4,7 +4,7 @@
 #include <Adafruit_LiquidCrystal.h>
 
 RocciBoard rb;
-Adafruit_LiquidCrystal lcd(0);
+Adafruit_LiquidCrystal lcd(6);
 
 RBColor color_ground(3);
 RBLaser laser_recht(1, TYPE_SHORTRANGE);
@@ -116,6 +116,14 @@ void farben()
   }
 }
 
+void distance()
+{
+  distance_link = laser_link.getDistanceMillimeters();
+  distance_recht = laser_recht.getDistanceMillimeters();
+  distance_front = laser_front.getDistanceMillimeters();
+  distance_back = laser_back.getDistanceMillimeters();
+}
+
 void walls()
 {
   if (distance_front <= front_wand && (farbe == 0 || farbe == 1))     
@@ -177,51 +185,52 @@ RobotState state_init_fahrmitte()
 
 RobotState state_run_fahrmitte()
 {
-  if(laser_front.getDistanceMillimeters() > fronttile_distance && (farbe ))      //evtl nochmal && color_ground.getClear() > 25                        generellen Clearwert bei Weiß und Silber durch getCLear teilen -> wenn 1 weiß/silber wenn > 1 dann nicht weiß anstatt oder Klammer)
+  distance();
+  if(laser_front.getDistanceMillimeters() > fronttile_distance && (farbe == 0 || farbe == 1))      //evtl nochmal && color_ground.getClear() > 25                        generellen Clearwert bei Weiß und Silber durch getCLear teilen -> wenn 1 weiß/silber wenn > 1 dann nicht weiß anstatt oder Klammer)
   {
   }
   else          //Abbruch
+  {
+    if (farbe == 0) //weiss
     {
-      if (farbe == 0) //weiss
-      {
-        return INIT_DREHEN;
-      }
-      else if (farbe == 1)  //grau/silber
-      {
-        return INIT_DREHEN;
-      }
-      else if (farbe == 2) //rot
-      {
-        return Opfer;
-      }
-      else if (farbe == 3) //schwarz
-      {
-        return Schwarz;
-      }
+      return INIT_DREHEN;
     }
-
+    else if (farbe == 1)  //grau/silber
+    {
+      return INIT_DREHEN;
+    }
+    else if (farbe == 2) //rot
+    {
+      return Opfer;
+    }
+    else if (farbe == 3) //schwarz
+    {
+      return Schwarz;
+    }
+  }
+  
   if (laser_front.getDistanceMillimeters() <= front_wand)       //Abbruch
+  {
+    stoop();
+    if (farbe == 0) //weiss
     {
-      stoop();
-      if (farbe == 0) //weiss
-      {
-        return INIT_DREHEN;
-      }
-      else if (farbe == 1) //grau/silber
-      {
-        return INIT_DREHEN;
-      }
-      else if (farbe == 2) //rot
-      {
-        return Opfer;
-      }
-      else if (farbe == 3) //schwarz
-      {
-        return Schwarz;
-      }
+      return INIT_DREHEN;
     }
- 
-  else        //Speed
+    else if (farbe == 1) //grau/silber
+    {
+      return INIT_DREHEN;
+    }
+    else if (farbe == 2) //rot
+    {
+      return Opfer;
+    }
+    else if (farbe == 3) //schwarz
+    {
+      return Schwarz;
+    }
+  }
+  
+   else    //Speed
   {
     double speed = 175 + compass.getPitch() * (-3);
     if (speed > 254) 
@@ -230,7 +239,7 @@ RobotState state_run_fahrmitte()
     }
       drove(speed);
   }
-
+    
   return RUN_FAHRMITTE;
 }
 
@@ -238,7 +247,7 @@ RobotState state_init_drehen()
 {
   if (wand_recht == false)
   {
-    return RECHT_DREHEN;
+    return RECHT_DREHEN; 
   }
 
   if (wand_links == false && wand_recht == true && wand_vorne == true)
@@ -372,6 +381,7 @@ RobotState schwarz()
 void loop()
 {
   farben();
+  distance(); 
   walls();
   PRINTMACRO(currentState);
 
